@@ -1,0 +1,271 @@
+1 (0): import 'package:flutter/material.dart';
+2 (0): import 'package:supabase_flutter/supabase_flutter.dart';
+3 (0): 
+4 (0): class LoginPage extends StatefulWidget {
+5 (0):   const LoginPage({Key? key}) : super(key: key);
+6 (0): 
+7 (0):   @override
+8 (0):   State<LoginPage> createState() => _LoginPageState();
+9 (0): }
+10 (0): 
+11 (0): class _LoginPageState extends State<LoginPage> {
+12 (0):   final _emailController = TextEditingController();
+13 (0):   final _passwordController = TextEditingController();
+14 (0):   final _formKey = GlobalKey<FormState>();
+15 (0): 
+16 (0):   bool _obscure = true;
+17 (0):   bool _keepLoggedIn = true;
+18 (0):   bool _loading = false;
+19 (0): 
+20 (0):   @override
+21 (0):   void dispose() {
+22 (0):     _emailController.dispose();
+23 (0):     _passwordController.dispose();
+24 (0):     super.dispose();
+25 (0):   }
+26 (0): 
+27 (0):   Future<void> _login() async {
+28 (0):     if (!_formKey.currentState!.validate()) return;
+29 (0):     setState(() => _loading = true);
+30 (1):     final res = await Supabase.instance.client.auth.signInWithPassword(
+31 (1):       email: _emailController.text.trim(),
+32 (1):       password: _passwordController.text,
+33 (0):     );
+34 (0):     setState(() => _loading = false);
+35 (0):     final dyn = res as dynamic;
+36 (0):     if (dyn.error != null) {
+37 (1):       ScaffoldMessenger.of(context).showSnackBar(
+38 (1):         SnackBar(content: Text(dyn.error.message)),
+39 (0):       );
+40 (0):     } else {
+41 (0):       // TODO: navigate to home screen when available
+42 (1):       ScaffoldMessenger.of(context).showSnackBar(
+43 (1):         const SnackBar(content: Text('Logged in successfully')),
+44 (0):       );
+45 (0):     }
+46 (0):   }
+47 (0): 
+48 (0):   @override
+49 (0):   Widget build(BuildContext context) {
+50 (1):     return Scaffold(
+51 (1):       backgroundColor: Colors.white,
+52 (2):       body: SafeArea(
+53 (3):         child: SingleChildScrollView(
+54 (4):           child: Column(
+55 (4):             children: [
+56 (4):               // Top banner image with rounded corners
+57 (5):               ClipRRect(
+58 (6):                 borderRadius: const BorderRadius.only(
+59 (6):                   bottomLeft: Radius.circular(28),
+60 (6):                   bottomRight: Radius.circular(28),
+61 (5):                 ),
+62 (6):                 child: Container(
+63 (6):                   color: Colors.grey.shade200,
+64 (7):                   child: Stack(
+65 (7):                     alignment: Alignment.center,
+66 (7):                     children: [
+67 (8):                       Image.asset(
+68 (8):                         'assets/images/login_banner.png',
+69 (8):                         width: double.infinity,
+70 (8):                         height: 200,
+71 (8):                         fit: BoxFit.cover,
+72 (7):                       ),
+73 (8):                       Positioned(
+74 (8):                         bottom: 18,
+75 (9):                         child: Column(
+76 (9):                           children: const [
+77 (10):                             Text(
+78 (10):                               'Ride Buddy',
+79 (11):                               style: TextStyle(
+80 (11):                                 color: Colors.white,
+81 (11):                                 fontSize: 28,
+82 (11):                                 fontWeight: FontWeight.bold,
+83 (10):                               ),
+84 (9):                             ),
+85 (9):                             SizedBox(height: 6),
+86 (10):                             Text(
+87 (10):                               'Log in to your account',
+88 (11):                               style: TextStyle(
+89 (11):                                 color: Colors.white70,
+90 (11):                                 fontSize: 14,
+91 (10):                               ),
+92 (9):                             ),
+93 (9):                           ],
+94 (8):                         ),
+95 (7):                       ),
+96 (7):                     ],
+97 (6):                   ),
+98 (5):                 ),
+99 (4):               ),
+100 (4):               const SizedBox(height: 18),
+101 (5):               Padding(
+102 (5):                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
+103 (6):                 child: Form(
+104 (6):                   key: _formKey,
+105 (7):                   child: Column(
+106 (7):                     crossAxisAlignment: CrossAxisAlignment.stretch,
+107 (7):                     children: [
+108 (8):                       const Text(
+109 (8):                         'Email',
+110 (8):                         style: TextStyle(color: Colors.black87),
+111 (7):                       ),
+112 (7):                       const SizedBox(height: 6),
+113 (8):                       TextFormField(
+114 (8):                         controller: _emailController,
+115 (8):                         keyboardType: TextInputType.emailAddress,
+116 (9):                         decoration: InputDecoration(
+117 (9):                           hintText: 'example@gmail.com',
+118 (10):                           border: OutlineInputBorder(
+119 (10):                             borderRadius: BorderRadius.circular(8),
+120 (9):                           ),
+121 (10):                           contentPadding: const EdgeInsets.symmetric(
+122 (10):                             horizontal: 12,
+123 (10):                             vertical: 12,
+124 (9):                           ),
+125 (8):                         ),
+126 (8):                         validator: (v) {
+127 (8):                           if (v == null || v.isEmpty) return 'Required';
+128 (8):                           if (!v.contains('@')) return 'Invalid email';
+129 (8):                           return null;
+130 (8):                         },
+131 (7):                       ),
+132 (7):                       const SizedBox(height: 12),
+133 (8):                       const Text(
+134 (8):                         'Password',
+135 (8):                         style: TextStyle(color: Colors.black87),
+136 (7):                       ),
+137 (7):                       const SizedBox(height: 6),
+138 (8):                       TextFormField(
+139 (8):                         controller: _passwordController,
+140 (8):                         obscureText: _obscure,
+141 (9):                         decoration: InputDecoration(
+142 (9):                           hintText: '**********',
+143 (10):                           border: OutlineInputBorder(
+144 (10):                             borderRadius: BorderRadius.circular(8),
+145 (9):                           ),
+146 (10):                           contentPadding: const EdgeInsets.symmetric(
+147 (10):                             horizontal: 12,
+148 (10):                             vertical: 12,
+149 (9):                           ),
+150 (10):                           suffixIcon: IconButton(
+151 (11):                             icon: Icon(
+152 (11):                               _obscure ? Icons.visibility_off : Icons.visibility,
+153 (10):                             ),
+154 (10):                             onPressed: () => setState(() => _obscure = !_obscure),
+155 (9):                           ),
+156 (8):                         ),
+157 (8):                         validator: (v) {
+158 (8):                           if (v == null || v.isEmpty) return 'Required';
+159 (8):                           return null;
+160 (8):                         },
+161 (7):                       ),
+162 (7):                     const SizedBox(height: 8),
+163 (8):                     Row(
+164 (8):                       children: [
+165 (9):                         Checkbox(
+166 (9):                           value: _keepLoggedIn,
+167 (9):                           onChanged: (v) =>
+168 (9):                               setState(() => _keepLoggedIn = v ?? true),
+169 (8):                         ),
+170 (8):                         const Text('Keep me logged in'),
+171 (8):                         const Spacer(),
+172 (9):                         TextButton(
+173 (9):                           onPressed: () => Navigator.of(context).pushNamed('/forgot-password'),
+174 (9):                           child: const Text('Forgot password ?'),
+175 (8):                         ),
+176 (8):                       ],
+177 (7):                     ),
+178 (7):                     const SizedBox(height: 8),
+179 (8):                     ElevatedButton(
+180 (9):                       style: ElevatedButton.styleFrom(
+181 (9):                         backgroundColor: Colors.green,
+182 (10):                         shape: RoundedRectangleBorder(
+183 (10):                           borderRadius: BorderRadius.circular(24),
+184 (9):                         ),
+185 (9):                         padding: const EdgeInsets.symmetric(vertical: 14),
+186 (8):                       ),
+187 (8):                       onPressed: _loading ? null : _login,
+188 (8):                       child: _loading
+189 (9):                           ? const SizedBox(
+190 (9):                               height: 20,
+191 (9):                               width: 20,
+192 (10):                               child: CircularProgressIndicator(
+193 (10):                                 strokeWidth: 2,
+194 (10):                                 color: Colors.white,
+195 (9):                               ),
+196 (8):                             )
+197 (9):                           : const Text(
+198 (9):                               'Log in',
+199 (9):                               style: TextStyle(fontSize: 16),
+200 (8):                             ),
+201 (7):                     ),
+202 (7):                     const SizedBox(height: 12),
+203 (8):                     Row(
+204 (8):                       children: const [
+205 (8):                         Expanded(child: Divider()),
+206 (9):                         Padding(
+207 (9):                           padding: EdgeInsets.symmetric(horizontal: 8.0),
+208 (9):                           child: Text('or'),
+209 (8):                         ),
+210 (8):                         Expanded(child: Divider()),
+211 (8):                       ],
+212 (7):                     ),
+213 (7):                     const SizedBox(height: 12),
+214 (8):                     Row(
+215 (8):                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+216 (8):                       children: [
+217 (9):                         ElevatedButton.icon(
+218 (9):                           onPressed: () {},
+219 (9):                           icon: const Icon(Icons.android, color: Colors.black),
+220 (10):                           label: const Text(
+221 (10):                             'Google Play',
+222 (10):                             style: TextStyle(color: Colors.black),
+223 (9):                           ),
+224 (10):                           style: ElevatedButton.styleFrom(
+225 (10):                             backgroundColor: Colors.white,
+226 (10):                             elevation: 0,
+227 (10):                             side: BorderSide(color: Colors.grey.shade300),
+228 (9):                           ),
+229 (8):                         ),
+230 (9):                         ElevatedButton.icon(
+231 (9):                           onPressed: () {},
+232 (9):                           icon: const Icon(Icons.apple, color: Colors.black),
+233 (10):                           label: const Text(
+234 (10):                             'Apple Store',
+235 (10):                             style: TextStyle(color: Colors.black),
+236 (9):                           ),
+237 (10):                           style: ElevatedButton.styleFrom(
+238 (10):                             backgroundColor: Colors.white,
+239 (10):                             elevation: 0,
+240 (10):                             side: BorderSide(color: Colors.grey.shade300),
+241 (9):                           ),
+242 (8):                         ),
+243 (8):                       ],
+244 (7):                     ),
+245 (7):                     const SizedBox(height: 18),
+246 (8):                     Row(
+247 (8):                       mainAxisAlignment: MainAxisAlignment.center,
+248 (8):                       children: [
+249 (8):                         const Text("Don't I have an account ? "),
+250 (9):                         GestureDetector(
+251 (9):                           onTap: () =>
+252 (9):                               Navigator.of(context).pushNamed('/signup'),
+253 (10):                           child: const Text(
+254 (10):                             'Sign up',
+255 (10):                             style: TextStyle(color: Colors.green),
+256 (9):                           ),
+257 (8):                         ),
+258 (8):                       ],
+259 (7):                     ),
+260 (7):                     const SizedBox(height: 18),
+261 (7):                   ],
+262 (6):                 ),
+263 (5):               ),
+264 (5):             ],
+265 (4):           ),
+266 (3):         ),
+267 (2):       ),
+268 (1):     );
+269 (1):   }
+270 (1): }
+
